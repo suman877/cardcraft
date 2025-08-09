@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Article Card — Ultra UX</title>
+
+  <!-- Preload Google Fonts for export reliability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+  <!-- Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs2@0.0.2/qrcode.min.js"></script>
+</head>
+<body data-theme="aurora">
+  <div id="bg-layer" aria-hidden="true"></div>
+
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <div class="logo">✦</div>
+        <div>
+          <div class="title">Article Card — Ultra UX</div>
+          <div class="subtitle">Interactive • Animated • Export-ready</div>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <span id="appreciation">
+          <button id="heartBtn" class="icon-btn heart-btn" title="Show appreciation" aria-label="Show appreciation with a heart">💖</button>
+          <span id="heartCount" class="heart-count">0</span> appreciations
+        </span>
+        <select id="themeSelect" aria-label="Select theme">
+          <option value="aurora">Aurora</option>
+          <option value="noir">Noir</option>
+          <option value="solar">Solar</option>
+          <option value="matrix">Matrix</option>
+        </select>
+        <button id="helpBtn" class="icon-btn" title="Help" aria-label="Open help modal">?</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- Left: form -->
+      <section class="panel form-panel">
+        <div class="url-row">
+          <input id="urlInput" type="url" placeholder="Paste article URL (optional for auto-fill)" aria-describedby="url-desc" />
+          <span id="url-desc" class="sr-only">Enter a URL to auto-fill article details</span>
+          <button id="autoFillBtn" class="btn primary">Quick Fill</button>
+          <button id="resetUrlBtn" class="btn ghost small" title="Reset URL">Reset URL</button>
+        </div>
+
+        <div class="external-services">
+          <h3>External Tools</h3>
+          <button id="wordCountBtn" class="btn primary">Word Counter</button>
+          <div id="wordCountStatus" class="status muted tiny">Paste word count into Word Count field</div>
+          <button id="summarizerBtn" class="btn primary">Text Summarizer</button>
+          <div id="summarizerStatus" class="status muted tiny">Paste summary into Reminder Note</div>
+          <button id="limewireBtn" class="btn primary">File Uploader</button>
+          <div id="limewireStatus" class="status muted tiny">Paste shareable URL from the tool</div>
+        </div>
+
+        <form id="articleForm" class="form">
+          <div class="two">
+            <div class="field">
+              <label for="title">Title</label>
+              <input id="title" type="text" placeholder="Article title (auto or manual)" aria-describedby="title-desc" />
+              <span id="title-desc" class="sr-only">Enter the article title manually or use auto-fill</span>
+            </div>
+            <div class="field">
+              <label for="media">Media Source</label>
+              <input id="media" type="text" placeholder="Publication name" aria-describedby="media-desc" />
+              <span id="media-desc" class="sr-only">Enter the publication name</span>
+            </div>
+          </div>
+
+          <div class="two">
+            <div class="field">
+              <label for="dateRead">Date Read</label>
+              <input id="dateRead" type="date" aria-describedby="date-desc" />
+              <span id="date-desc" class="sr-only">Select the date you read the article</span>
+            </div>
+            <div class="field">
+              <label for="reader">Reader</label>
+              <input id="reader" type="text" placeholder="Your name" aria-describedby="reader-desc" />
+              <span id="reader-desc" class="sr-only">Enter your name as the reader</span>
+            </div>
+          </div>
+
+          <div class="two">
+            <div class="field">
+              <label for="mainCat">Main Category</label>
+              <select id="mainCat" aria-describedby="maincat-desc"></select>
+              <span id="maincat-desc" class="sr-only">Select the main category for the article</span>
+            </div>
+            <div class="field">
+              <label for="subCat">Sub Category</label>
+              <select id="subCat" aria-describedby="subcat-desc"></select>
+              <span id="subcat-desc" class="sr-only">Select the subcategory for the article</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="keywords">Keywords</label>
+            <input id="keywords" placeholder="comma separated" aria-describedby="keywords-desc" />
+            <span id="keywords-desc" class="sr-only">Enter keywords separated by commas</span>
+          </div>
+
+          <div class="two">
+            <div class="field">
+              <label for="readTime">Estimated Read Time</label>
+              <input id="readTime" readonly aria-describedby="readtime-desc" />
+              <span id="readtime-desc" class="sr-only">Estimated reading time (auto-filled or based on word count)</span>
+            </div>
+            <div class="field">
+              <label for="wordCountField">Word Count</label>
+              <input id="wordCountField" type="number" min="0" placeholder="Enter word count (auto-filled)" aria-describedby="wordcount-desc" />
+              <span id="wordcount-desc" class="sr-only">Word count (auto-filled)</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="remark">Reminder Note (≤200 words)</label>
+            <textarea id="remark" maxlength="1600" placeholder="Your eureka or takeaway" aria-describedby="remark-desc"></textarea>
+            <span id="remark-desc" class="sr-only">Enter a takeaway note, up to 200 words</span>
+            <div class="meta-row">
+              <div class="muted" id="remarkCount">0 / 200</div>
+              <div class="muted tiny">Live preview — edits appear instantly</div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="updatePreview" type="button" class="btn">Update Preview</button>
+            <button id="downloadPng" type="button" class="btn primary">Download PNG</button>
+            <button id="downloadPdf" type="button" class="btn">Download PDF</button>
+            <button id="resetBtn" type="button" class="btn ghost">Reset</button>
+          </div>
+        </form>
+
+        <div class="saved">
+          <div class="saved-head">
+            <div>Saved</div>
+            <div><button id="clearAll" class="btn ghost small">Clear</button></div>
+          </div>
+          <ul id="savedList" class="saved-list"></ul>
+        </div>
+      </section>
+
+      <!-- Right: preview -->
+      <section class="panel preview-panel" aria-live="polite">
+        <div id="previewArea" class="preview-area">
+          <div class="preview-top">
+            <div id="siteBadge" class="site-badge">—</div>
+            <div class="qr-inline">
+              <div id="qrCanvasOff" style="display:none;"></div>
+            </div>
+          </div>
+
+          <!-- EXPORT NODE -->
+          <div id="exportCard" class="export-card">
+            <header class="card-header">
+              <div class="left">
+                <div id="eMedia" class="muted small">Media</div>
+                <h1 id="eTitle" class="card-title">Title</h1>
+              </div>
+              <div class="right-meta">
+                <div id="eDate" class="muted small">Date</div>
+                <div id="eReader" class="muted small">Reader</div>
+              </div>
+            </header>
+
+            <div class="chips">
+              <span id="eMain" class="chip">Category</span>
+              <span id="eSub" class="chip">Sub</span>
+              <span id="eReadTime" class="chip">Read</span>
+            </div>
+
+            <div id="eKeywords" class="keywords"></div>
+
+            <blockquote id="eRemark" class="remark">Your takeaway…</blockquote>
+
+            <div class="card-footer">
+              <div id="savedAt" class="muted tiny">Saved —</div>
+              <div class="muted tiny">QR embedded • Print-ready</div>
+            </div>
+
+            <!-- QR image MUST be inside export node -->
+            <div id="qrHolder" class="qr-holder">
+              <img id="qrImg" alt="QR code for article URL" width="80" height="80" style="display:none;border-radius:8px;box-shadow:0 8px 24px rgba(2,6,23,0.12);" />
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer muted">
+      Made With The Deep Sense Of Helping 💖📚 Article Readers by Suman Saurabh 😊
+    </footer>
+
+    <!-- Help Modal -->
+    <div id="helpModal" class="modal" style="display:none;">
+      <div class="modal-content">
+        <h2>Help — Ultra UX</h2>
+        <h3>How to Use This Site</h3>
+        <p>
+          1. <strong>Paste URL</strong>: Enter an article URL in the input field and click "Quick Fill" to automatically populate the Title, Media Source, and other fields (mock data for now).<br>
+          2. <strong>External Tools</strong>:<br>
+          &nbsp;&nbsp;- <strong>Word Counter</strong>: Open the tool, get the word count, and paste it into the Word Count field.<br>
+          &nbsp;&nbsp;- <strong>Text Summarizer</strong>: Choose a summarizer (Instant Summary or Smart Insights), paste the summary into Reminder Note.<br>
+          &nbsp;&nbsp;- <strong>File Uploader</strong>: Upload a file and paste the shareable URL from the tool.<br>
+          3. <strong>Manual Entry</strong>: Fill in details like Title, Media Source, Date Read, Reader, Categories, Keywords, and Reminder Note manually if needed.<br>
+          4. <strong>Preview</strong>: Edits appear instantly in the preview card. Click "Update Preview" to refresh.<br>
+          5. <strong>Export</strong>: Download the card as a PNG or PDF using the respective buttons.<br>
+          6. <strong>Save Locally</strong>: Save cards to your browser’s local storage. Load or clear them from the Saved section.<br>
+          7. <strong>Reset</strong>: Clear the form and preview using the Reset button.<br>
+          8. <strong>Theme</strong>: Switch themes (Aurora, Noir, Solar, Matrix) using the dropdown.
+        </p>
+        <p>
+          This tool helps you create, preview, and export article cards with QR codes for easy sharing. Save cards locally or clear them as needed.
+        </p>
+        <button id="closeHelpBtn" class="btn">Close</button>
+      </div>
+    </div>
+
+    <!-- Appreciation Modal -->
+    <div id="thanksModal" class="modal" style="display:none;">
+      <div class="modal-content">
+        <h2>Thank You! 💖</h2>
+        <p>Your appreciation means the world to us!</p>
+        <button id="closeThanksBtn" class="btn">Close</button>
+      </div>
+    </div>
+
+    <!-- Summarizer Selection Modal -->
+    <div id="summarizerModal" class="modal" style="display:none;">
+      <div class="modal-content">
+        <h2>Choose a Summarizer</h2>
+        <p>Select a tool to summarize your article:</p>
+        <div class="summarizer-options">
+          <button id="summarizerBestBtn" class="btn primary">Instant Summary</button>
+          <button id="tubeOnAIBtn" class="btn primary">Smart Insights</button>
+        </div>
+        <button id="closeSummarizerBtn" class="btn ghost">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
